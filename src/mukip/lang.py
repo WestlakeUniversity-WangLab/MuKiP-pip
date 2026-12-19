@@ -5,7 +5,7 @@ This mirrors how MuKiP-Visual manages text: the primary UI-independent texts
 (such as the setup-file field tooltips used by the VSCode language server)
 come from **MuKiP itself** -- they are baked into the MuKiP jar and are read at
 initialization time via
-`com.wang_lab.mukip.components.ComponentsLoader.initializeComponents(lang)`.
+`com.wang_lab.mukip.plugin.PluginManager.languages(lang)`.
 
 This module intentionally does **not** bundle its own copy of MuKiP's texts;
 it calls into MuKiP (the running JVM) to obtain them, exactly like the Visual
@@ -59,15 +59,15 @@ class LangManager:
         """
         Call into MuKiP to obtain its built-in language texts.
 
-        `initializeComponents(lang)` returns the contents of the `lang/<code>.json`
+        `languages(lang)` returns the contents of the `lang/<code>.json`
         resources bundled inside the MuKiP jar. If the jar has no language
         resources (e.g. an outdated build), the call simply yields nothing and
         hover help gracefully degrades instead of failing.
         """
         lang = lang or self.lang
         try:
-            loader = get_class("com.wang_lab.mukip.components.ComponentsLoader")
-            langs = loader.initializeComponents(lang)
+            loader = get_class("com.wang_lab.mukip.plugin.PluginManager")
+            langs = loader.languages(lang)
             for text in langs:
                 self.read_language(str(text))
         except Exception as e:

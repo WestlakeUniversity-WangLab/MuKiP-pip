@@ -17,7 +17,7 @@ from jpype import JClass
 # Package root directory
 PACKAGE_DIR = Path(__file__).parent
 JRE_DIR = PACKAGE_DIR / "jre24"
-JAR_FILE = PACKAGE_DIR / "resources" / "mukip-0.5.2-beta-all.jar"
+JAR_FILE = PACKAGE_DIR / "resources" / "mukip-0.6.0-alpha-all.jar"
 
 MUKIP_INITIALIZED = False
 
@@ -231,7 +231,7 @@ def initialize():
     try:
         if not jpype.isJVMStarted():
             start_jvm()
-        JClass("com.wang_lab.mukip.components.ComponentsLoader").initializeComponents("")
+        JClass("com.wang_lab.mukip.plugin.PluginManager").initialize()
         MUKIP_INITIALIZED = True
     except Exception as e:
         print(f"MuKiP initialization failed: {e}", file=sys.stderr)
