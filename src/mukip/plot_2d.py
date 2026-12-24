@@ -73,10 +73,14 @@ def plot_2d(csv_path, fig_size=None, dpi=None, contour_kw=None, clabel_kw=None, 
     # Create meshgrid
     X, Y = np.meshgrid(x_vals, y_vals)
 
-    # log z for special types
-    if data_type in ['TOF']:
-        Z = np.log10(Z)
+    if data_type == 'TOF':
+        Z = np.log10(Z, where=Z > 0, out=np.full_like(Z, np.nan))
         title = f"log({title})"
+
+    Z = np.ma.masked_invalid(Z)
+    if not Z.count():
+        return  # No plottable values, e.g. a DRC writer before map_drc.
+    z_min, z_max = Z.min(), Z.max()
 
     # Plot
     if not fig_size:
@@ -87,17 +91,17 @@ def plot_2d(csv_path, fig_size=None, dpi=None, contour_kw=None, clabel_kw=None, 
 
     levels = 41
     if data_type == "Degree of rate control":
-        vmax_abs = min(np.nanmax(np.abs(Z)), 5.0)
+        vmax_abs = min(max(abs(z_min), abs(z_max)), 5.0) or 1.0
         levels = np.linspace(-vmax_abs, vmax_abs, levels)
 
-    # Use LogNorm for logarithmic color scale
-    if not contour_kw:
-        contour_kw = {'levels': levels, 'colors': 'black', 'linewidths': 0.5}
-    contour = plt.contour(X, Y, Z, **contour_kw)
+    if z_min < z_max:
+        if not contour_kw:
+            contour_kw = {'levels': levels, 'colors': 'black', 'linewidths': 0.5}
+        contour = plt.contour(X, Y, Z, **contour_kw)
 
-    if not clabel_kw:
-        clabel_kw = {'inline': True, 'fontsize': 8}
-    plt.clabel(contour, **clabel_kw)
+        if not clabel_kw:
+            clabel_kw = {'inline': True, 'fontsize': 8}
+        plt.clabel(contour, **clabel_kw)
 
     if not contourf_kw:
         if data_type == "Degree of rate control":

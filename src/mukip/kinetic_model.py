@@ -12,7 +12,7 @@ from .jvm_manager import get_class
 
 
 def _wrap_parameter(pars):
-    return {str(k): float(v) for k, v in pars.getValues().items()}
+    return {str(k): float(v.doubleValue()) for k, v in pars.getValues().items()}
 
 def _wrap_vector(vector):
     return [float(b.doubleValue()) for b in vector]
@@ -277,7 +277,7 @@ class KineticModel:
             Default: (16, 12)
         :param save_each: When True, also save one grayscale PNG per product
             (mirrors MuKiP-Visual's per-product intermediate images).
-        :param sheet: Optional MultiSolutionMapper sheet ID. By default export all sheets.
+        :param sheet: Optional MultiSolutionMapper sheet ID. By default, export all sheets.
         :return: A PNG path for ordinary models or an explicit sheet; a dict of
             sheet IDs to PNG paths when exporting all MultiSolutionMapper sheets.
         """
